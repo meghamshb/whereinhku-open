@@ -1,0 +1,52 @@
+// HKU Catering's directory. The URL slug is a stable key even for chains.
+// The catchment of a building and the point to walk to are different things.
+// Walk ends are public approaches until a storefront can be located in a plan.
+const swireRoom={
+  label:'Dining room',arrival:'Enter under the silver canopy.',
+  note:'Directions end outside the Fong Shu Chuen canopy. The dining room is a separate reconstruction.'
+};
+export const eateries=[
+  {slug:'UR',name:'Union Restaurant',host:'HW',level:'4/F · Lower University Street',food:'Canteen',aliases:['SU canteen','SU Can','學生會餐廳','香港大學學生會餐廳','student canteen','student union canteen','Union canteen','Haking Wong canteen','HKU Union','學生飯堂','黃克競飯堂'],guide:'Look for the glazed frontage under the slatted canopy on the south side of the lower walkway.'},
+  {slug:'COBG01',name:'OORI HANSIK',host:'COB',level:'G/F · Shop G.01',food:'Korean',aliases:['Korean food','fried chicken','韓國菜','Composite G01']},
+  {slug:'COBG02',name:'TAI TAI FOODTOPIA',zh:'台台果腹',host:'COB',level:'G/F · Shop G.02',food:'Taiwanese',aliases:['Tai Tai','Taiwanese food','bubble tea','Composite G02','臺臺果腹']},
+  {slug:'COBG03',name:'Starbucks Coffee',host:'COB',level:'G/F · Shop G.03',food:'Coffee',aliases:['Starbucks','Starbucks Main','星巴克','Composite G03']},
+  {slug:'COBG05',name:'Vending Nook',host:'COB',level:'G/F · Shops G05 & G06',food:'Vending',aliases:['Vending machines','Composite G05','Composite G06','自動售賣機']},
+  {slug:'CCOutletA',name:'alfafa bistro',host:'CJT',level:'LG/F',food:'Pasta & sandwiches',access:'Online orders for takeaway only',aliases:['Alfafa','Alfalfa','pasta','Lower University Street'],guide:'Use the Jockey Club Tower side of the lower podium. Check the pickup instructions on your order.'},
+  {slug:'CCOutletB',name:'TamJai SamGor',zh:'譚仔三哥米線',host:'CJT',level:'G/F',food:'Noodles',aliases:['Tam Jai','Sam Gor','三哥','譚仔三哥','米線'],
+    guide:'Across from Chi Wah, beside the Bank of East Asia. Walk through the glass doors and keep left for the counter.',
+    scope:'The seating and door movement are estimated from photographs.'},
+  {slug:'CCOutletC',name:'Asian Gourmet',host:'CRT',level:'G/F',food:'Rice & noodles',aliases:['Southeast Asian','noodles']},
+  {slug:'CCOutletD',name:'BIJAS Vegetarian',zh:'一念素食',host:'CRT',level:'G/F',food:'Vegetarian',aliases:['Bijas','vegetarian','素食'],
+    guide:'The doors face the red tiled roof of the Visitor Centre. Use the steps at the far end of the glass frontage.',
+    scope:'Walk through the right-hand doors to explore the dining room. Furniture positions and door movement are approximate.'},
+  {slug:'bridge',name:'The Good Bridge',host:'CJT',level:'4/F',food:'Restaurant',access:'Staff only'},
+  {slug:'mlc',id:'UCR',name:'Urban Coffee Roaster',host:'LBOW',level:'G/F',food:'Coffee & bakery',approach:'UCR',guide:'In the covered passage between the escalators and Sun Yat-sen Place, look for the lit café sign.'},
+  {slug:'COII',name:'Subway',host:'RRS',building:'Run Run Shaw Podium',level:'Podium',food:'Sandwiches',aliases:['Subway Main','Subway Shaw','Subway RHT','Shaw Podium Subway'],guide:'Stay on the podium and look across from Rayson Huang Theatre.'},
+  {slug:'COIII',name:'Kiosk by The Sandwich Club',host:'RRS',building:'Run Run Shaw Podium',level:'Podium',food:'Sandwiches & bento',aliases:['Sandwich Club','Sandwich kiosk','Shaw Podium kiosk']},
+  {slug:'CYMGF',name:'Vending Hub',approach:'cyWindow',host:'CYMAC',level:'G/F · G02',food:'Vending',
+    diningRoom:{label:'G02',arrival:'The route ends at the stairs. See inside shows G02 and its entrance.',
+      note:'Directions end beside the G/F stairs. The room and its frontage open in a separate view.'},
+    guide:'Go to the foot of the stairs by the arched window. Open the separate view to see G02.',
+    scope:'HKU lists 11 machines across G02 and its frontage, 4 high tables and 12 chairs. The grouping, stock and positions are estimated from photographs.',
+    source:'https://www.cedars.hku.hk/ssi/student-amenities/CYMAC/facilities',sourceTitle:'HKU facilities and photos',
+    aliases:['CYM G02','CYMAC G02','CYG02','Vending machines','自動售賣機']},
+  {slug:'cymc',name:'so330',guide:'Opposite PARKnSHOP on the escalator side of the hall.',scope:'The café interior is estimated from HKU photographs.',host:'CYMAC',level:'2/F',food:'Coffee & sandwiches',aliases:['Café330','Cafe 330','so 330','CYM cafe','new cafe','CYM coffee']},
+  {slug:'cymr',name:'CYM Canteen',host:'CYCC',level:'4/F',food:'Canteen',guide:'Follow the covered walkway towards Physics. Enter on the right beyond the outdoor stairs.',scope:'The entrance position, seating and counter layout are estimated from photographs.',aliases:['CYM restaurant','CYM4','莊月明飯堂','莊月明餐廳','CYM can','Chong Yuet Ming Canteen']},
+  {slug:'hkdaily',name:'Hong Kong Daily',zh:'香江冰室',host:'CYCC',level:'4/F',food:'Cha chaan teng',approach:'food-hkdaily',guide:'Look for the dark green sign beside the steps to Physics.',aliases:['HK Daily','茶餐廳']},
+  {slug:'SCR',name:'Senior Common Room',host:'KK',level:'14/F & 15/F',food:'Restaurant',access:'Members only',aliases:['SCR']},
+  {slug:'halalcorner',name:'27 Kebab House',host:'HKU70',approach:'swireCourt',diningRoom:swireRoom,
+    guide:'The walk ends outside the silver canopy. Enter Fong Shu Chuen Amenities Centre and follow signs to 1/F.',
+    scope:'The service bays and aqua chairs follow HKU photos. The room size, table positions and entrance are unconfirmed.',
+    level:'1/F',building:'Fong Shu Chuen · Swire Building',food:'Kebabs & biryani',aliases:['Halal Corner','halal','Swire kebab']},
+  {slug:'FSCACR',name:'JuYing Tai',zh:'聚英臺',host:'HKU70',approach:'swireCourt',diningRoom:swireRoom,
+    guide:'The walk ends outside the silver canopy. Enter Fong Shu Chuen Amenities Centre and follow signs to 2/F.',
+    scope:'HKU photos show the booths, lanterns and round tables. The room size, stall position and entrance are unconfirmed.',
+    level:'2/F',building:'Fong Shu Chuen · Swire Building',food:'Canteen',aliases:['Swire canteen','FSCAC Restaurant','Fong Shu Chuen canteen','聚英台','太古飯堂']},
+  {slug:'3SRC',name:'Grove',host:'3SR',building:'3 Sassoon Road',level:'2/F',food:'Pasta & salads'},
+  {slug:'6SRKiosk',name:'Sandwich Club Kiosk',host:'HKU92',building:'6 Sassoon Road',level:'G/F · Near Lee Hysan Hall',food:'Sandwiches',aliases:['Sandwich Club','Sandwich kiosk','6SR']},
+  {slug:'5SRKiosk',name:'Ebeneezer’s Kebabs & Pizzeria Express',host:'HKJC',level:'G/F',building:'HKJCBIR · 5 Sassoon Road',food:'Kebabs & pizza',aliases:['Ebeneezer','Kebebs','5SR kiosk']},
+  {slug:'FanPuiOutpost',name:'Subway',host:'LAB',building:'Laboratory Block · 21 Sassoon Road',level:'LG/F · Fan Pui Garden',food:'Sandwiches',aliases:['Subway Sassoon','Fan Pui Outpost']},
+  {slug:'FOMBCK',name:'Coffee Kiosk by Starbucks Coffee',host:'WMW',level:'G/F · Lobby',building:'William M.W. Mong Block · 21 Sassoon Road',food:'Coffee',aliases:['Starbucks','Starbucks Coffee','Starbucks Sassoon','星巴克']},
+  {slug:'LabBlockGF',name:'Wholesome Hub',host:'LAB',level:'G/F · Lift lobby',building:'Laboratory Block · 21 Sassoon Road',food:'Refreshments'},
+  {slug:'1887',name:'Restaurant 1887',host:'WMW',level:'7/F',building:'William M.W. Mong Block · 21 Sassoon Road',food:'Restaurant',aliases:['1887']}
+];

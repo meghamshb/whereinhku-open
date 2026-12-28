@@ -1,0 +1,7 @@
+search layout-grid map-pin map box footprints sun sun-dim sunset moon-star bookmark bookmark-check settings-2 sliders-horizontal plus minus crosshair view locate-fixed house arrow-up-right arrows-up-from-line arrow-left chevron-down chevron-up chevron-left chevron-right corner-down-left x waypoints layers layers-2 landmark building-2 school book-open navigation navigation-2 list list-filter menu route corner-up-right move-up-right maximize-2 minimize-2 mouse circle-help circle-question-mark keyboard circle-check check info sparkles users link copy clock-3 train-front person-standing university graduation-cap door-open door-closed move-3d compass panel-left-close focus orbit globe pointer hand share-2 pin triangle-alert zoom-in rotate-ccw expand lightbulb mountain trees contrast eye eye-off signpost file-text
+play pause fast-forward rotate-ccw arrow-right arrow-left-to-line panel-top-open panel-top-close scan zoom-out scan-line map-pinned square-dashed navigation-2 external-link rows-3 panel-bottom-open chevrons-up-down maximize layers-3 ellipsis chevrons-right fullscreen mouse-pointer-2 settings chevrons-left keyboard square-arrow-out-up-right pencil move arrow-down-to-line move-horizontal sun-medium gallery-horizontal-end chevron-first split clipboard-copy
+presentation armchair
+aperture
+
+coffee utensils store
+flask-conical atom dna microscope cog scale drama bed-double house droplets smile laptop rocket library-big book-open-text users-round stethoscope hospital ellipsis arrow-up corner-up-left arrow-up-down

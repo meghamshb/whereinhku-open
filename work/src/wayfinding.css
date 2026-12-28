@@ -1,0 +1,44 @@
+/* One search field, with the existing categories available on demand. */
+#searchDeck{display:contents}
+#toggleShortcuts{flex:0 0 44px;height:44px;border-radius:var(--control);color:var(--symbol);transition:none}
+#toggleShortcuts:hover{background:var(--hover)}
+#toggleShortcuts[aria-expanded=true]{background:var(--route-action);color:var(--paper)}
+#left:has(.surface:not([hidden])) #toggleShortcuts,
+:is([data-explore],[data-walk]) #toggleShortcuts,
+#hud:has(#shortcuts:not([hidden]),#detail:not([hidden]) #roomDirections) #stepIn{display:none}
+#left #searchBox,#left #query{min-height:44px}
+body:not([data-opening]) #left #seeWay{display:flex;height:46px;margin:6px 0 0}
+#left #seeWay i:last-child{display:none}
+#detail .roomHead .building-link{min-height:44px;text-align:left}
+#detail .roomHead .building-link svg{flex-shrink:0}
+#detail .roomLevel{white-space:normal}
+#detail .startList .liftSwitch{min-height:44px;margin:0;padding-inline:12px;flex-shrink:0}
+#detail .startList .liftSwitch i{margin-left:auto}
+#myLocation small:empty{margin:0}
+#detail .nearbyPrompt{color:var(--sub);font-size:14px;font-weight:600;padding:10px 12px 6px}
+#detail .startList .allStarts{color:var(--brand)}
+#detail .startList .allStarts i{color:inherit}
+#detail :is(.roomHead,.routeHead)>button,#detail .trip #reverseTrip{flex:0 0 44px;width:44px;height:44px}
+#detail .actions:has(#roomDirections){margin-top:6px}
+
+@media(min-width:761px) and (min-height:556px){
+  #left:has(#shortcuts[hidden]):not(:has(.surface:not([hidden],.idle))) .searchbar{padding-bottom:14px}
+  #left #shortcuts{min-height:0;overflow:auto;overscroll-behavior:contain}
+  #left #shortcuts #seeWay{width:calc(100% - 28px);height:48px;margin:0 14px 14px;justify-content:center}
+  #left #seeWay span{flex:none}
+  body:not([data-walk]) #sheet.docked{top:calc(var(--margin) + 72px);height:calc(var(--rail-height) - 72px)}
+  #left:not(:has(.surface:not([hidden],.idle))) #slash{display:none}
+  #left .brand{min-height:44px;width:auto}
+  #detail .trip :is(.origin,button.tofield){min-height:44px}
+  #walkNext .direction button{width:44px;height:44px}
+  #walkNext .direction:has(button){grid-template-columns:44px minmax(0,1fr) 44px}
+}
+@media(max-width:760px) and (min-height:556px),(max-width:760px) and (orientation:portrait){
+  body:not([data-walk]):not([data-explore]) #left:not(:has(.surface:not([hidden]))){padding-bottom:10px}
+  #hud:has(#shortcuts[hidden]) #right{bottom:calc(var(--phone-bottom) + 76px)}
+  #hud:has(#shortcuts:not([hidden])) #right{display:none}
+}
+@media(max-height:555px) and (orientation:landscape){
+  #left #seeWay{box-shadow:var(--shade)}
+  #left #shortcuts{max-height:calc(100dvh - 82px);overflow:auto}
+}

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en" data-precinct="PRECINCT_HASH" data-facades='FACADE_HASH' data-structures='STRUCTURES_HASH'>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>WhereInHKU · HKU Main Campus in 3D</title>
+<meta name="application-name" content="WhereInHKU">
+<meta name="apple-mobile-web-app-title" content="WhereInHKU">
+<meta name="description" content="Find a classroom, choose a starting point and follow a 3D walk through HKU Main Campus.">
+<link rel="icon" type="image/svg+xml" href="CAMPUS_EMBLEM">
+<style>/* STYLE */</style>
+<script id="streamCampus">
+  // The root will need these same versioned scripts. Start them while the
+  // inline scene code is still streaming. Indoor links skip campus data.
+  if (!location.hash && /^https?:$/.test(location.protocol) && window.WebGL2RenderingContext) {
+    const {precinct,structures}=document.documentElement.dataset;
+    const versions=JSON.parse(structures);
+    const buildings=versions['models-far']?'models-far':'models';
+    // Safari can download a fetch preload again in assets.js chunk().
+    // Leave HTTP phone requests to that loader, including ASTC selection.
+    const coarse=matchMedia('(pointer: coarse)').matches;
+    const fetchScenes=window.fetch&&window.AbortController&&coarse&&Math.min(innerWidth,innerHeight)<=760;
+    if(!fetchScenes)for(const [name,version] of [['library',precinct],[buildings,versions[buildings]],['campus-land',versions['campus-land']]]){
+      if(!version||versions['astc-'+name]&&coarse)continue;
+      const link=document.createElement('link');
+      link.rel='preload';link.as='script';link.fetchPriority='low';
+      link.href='scenes/'+name+'.js?v='+version;
+      document.head.append(link);
+    }
+  }
+</script>
+</head>
+<body data-opening="pending">
+<main id="app">
+  <canvas id="world" inert aria-label="Interactive 3D campus. Search for a classroom, drag to look around, or start walking." tabindex="0"></canvas>
+  <div id="labels" inert role="group" aria-label="Places on the map"></div>
+  <div id="levelLabels" inert role="group" aria-label="3D floor labels"></div>
+  <div id="transfer" hidden></div>
+  <a id="mapCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors · ODbL</a>
+  <div id="hud">
+    <div id="left">
+      <div id="searchDeck">
+        <div class="searchbar" role="search">
+          <button id="backSearch" type="button" aria-label="Close search" data-icon="arrow-left"></button>
+          <button class="brand" type="button" aria-label="WhereInHKU home" title="WhereInHKU home">WhereIn<span>HKU</span></button>
+          <div id="searchBox">
+            <label for="query" aria-label="Search"><i data-icon="search"></i><span>Search</span></label>
+            <input type="search" id="query" placeholder="Room or place" enterkeyhint="search" aria-label="Search rooms, places or food" autocomplete="off" autocapitalize="characters" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+            <kbd id="slash" aria-hidden="true">/</kbd><button id="clear" data-icon="x" title="Clear search" aria-label="Clear search" hidden></button>
+          </div>
+          <button id="toggleShortcuts" type="button" aria-label="Campus shortcuts" aria-expanded="false" aria-controls="shortcuts" data-icon="layout-grid"></button>
+        </div>
+        <div id="shortcuts" hidden>
+          <div id="tabs" role="group" aria-label="Explore campus">
+            <button id="rooms" aria-haspopup="dialog"><i class="tile g-board"></i>Rooms</button>
+            <button id="places" aria-haspopup="dialog"><i class="tile g-places"></i>Places</button>
+            <button id="food" aria-haspopup="dialog"><i class="tile g-food"></i>Food</button>
+            <button id="libraries"><i class="tile g-library"></i>Library</button>
+            <button id="saved" aria-haspopup="dialog"><i class="tile g-bookmark"></i>Saved</button>
+          </div>
+          <button id="seeWay" class="seeWay"><i data-icon="route"></i><span>Directions</span><i data-icon="chevron-right"></i></button>
+          <div id="home"></div>
+        </div>
+      </div>
+      <section id="finder" class="panel surface" aria-labelledby="resultTitle" hidden>
+        <div class="sr-only" role="status"><span id="resultTitle"></span> <span id="resultCount"></span></div>
+        <div id="resultBuilding" hidden></div>
+        <div id="results" role="listbox" aria-label="Search results"></div>
+        <div class="empty" id="noResults" hidden>
+          No matches. Try a room code like MWT4 or a building name.
+          <button id="browse" aria-haspopup="dialog">Browse all rooms</button>
+        </div>
+      </section>
+      <section id="detail" class="panel surface" aria-label="Place and directions" hidden></section>
+    </div>
+    <div id="view" class="panel" role="group" aria-label="Map view">
+      <button id="lighting" class="tool" title="Lighting and map settings" aria-controls="popup" aria-expanded="false"><i data-icon="sun"></i><span>View</span><i data-icon="chevron-down"></i></button>
+      <button id="options" class="tool" data-icon="sliders-horizontal" title="Map settings" aria-label="Map settings" aria-haspopup="dialog"></button>
+    </div>
+    <div id="popup" class="panel" role="group" aria-label="Lighting and display" hidden><small id="rtStatus"></small></div>
+    <div id="mapThumb" hidden>
+      <button id="mini" class="panel" aria-expanded="false" aria-label="Enlarge aerial view" title="Enlarge aerial view (M)">
+        <span class="aerialFrame" aria-hidden="true"><img id="aerial" alt="" decoding="async" fetchpriority="low"><i id="bearing"></i></span>
+        <span id="where">Main Campus</span><i class="expand" data-icon="maximize-2"></i>
+      </button>
+    </div>
+    <div id="right" class="panel" role="group" aria-label="Map controls">
+      <button class="tool" id="stepIn" data-icon="footprints" title="Start walking" aria-label="Start walking"></button>
+      <button class="tool" id="compass" title="Face north" aria-label="Face north"><div><span>N</span><b></b></div></button>
+      <div class="stack">
+        <button data-icon="plus" title="Zoom in" aria-label="Zoom in" id="closer"></button>
+        <button data-icon="minus" title="Zoom out" aria-label="Zoom out" id="further"></button>
+        <button data-icon="locate-fixed" title="Recenter" aria-label="Recenter" id="recenter"></button>
+      </div>
+      <button class="tool" data-icon="circle-help" id="help" aria-label="Help" title="Help" aria-haspopup="dialog"></button>
+    </div>
+    <div id="routePins" hidden></div>
+    <div id="regionLoad" role="status" hidden><span></span><progress max="1" aria-label="Opening campus area"></progress></div>
+    <div id="indoorPanel" class="panel" hidden>
+      <button class="tool" id="returnCampus" aria-label="Return to campus"><i data-icon="arrow-left"></i>Campus</button>
+      <div id="floorStack" role="group" aria-label="Floors"></div>
+    </div>
+    <div id="walkHud" hidden>
+      <button id="areaHint" hidden aria-label="Show the room area in 3D"></button>
+      <div id="walkNext" hidden>
+        <div id="walkCue"></div>
+        <div id="walkStrip">
+          <span id="walkAhead" class="then"></span>
+          <span id="walkPrompt" hidden></span>
+          <span id="walkEta" hidden>
+            <i data-icon="clock-3"></i><span id="walkDuration"></span>
+            <time id="walkArrival"></time>
+          </span>
+        </div>
+      </div>
+      <div id="walkDock" role="group" aria-label="Walking controls">
+        <div id="walkBar">
+          <button id="leaveWalk" title="Leave walk (Esc)" aria-label="Leave walk"><i data-icon="x"></i><span>End</span></button>
+          <button id="playWalk" aria-label="Follow path" data-icon="play"></button>
+          <div class="walkInfo">
+            <div id="walkSummary">
+              <span id="walkTitle"></span>
+              <div id="walkEvidence" hidden></div>
+            </div>
+            <input id="walkProgress" type="range" min="0" max="1" step="0.0001" value="0" aria-label="Position on walking route" aria-describedby="walkSummary">
+          </div>
+          <button id="restartWalk" aria-label="Restart walk" title="Restart walk" data-icon="rotate-ccw"></button>
+          <button id="screenWalk" data-icon="eye" aria-label="Match your screen" title="Match your screen" aria-pressed="false" aria-haspopup="dialog"></button>
+          <button id="moreWalk" data-icon="ellipsis" aria-label="More walking controls" title="More" aria-expanded="false"></button>
+        </div>
+        <button id="continueFloor" hidden></button>
+        <button id="enterRoom" hidden><i data-icon="door-open"></i><span id="entryLabel">Look inside</span></button>
+        <div id="controlsHint"><span><kbd>WASD</kbd> Move</span><span><i data-icon="mouse"></i> Drag to look</span><span><kbd>Q</kbd><kbd>E</kbd> Turn</span></div>
+      </div>
+    </div>
+  </div>
+  <dialog id="screenDialog" aria-labelledby="screenTitle" aria-describedby="screenNote">
+    <form id="screenForm">
+      <header><h2 id="screenTitle">Match your screen</h2><button type="button" id="closeScreen" data-icon="x" aria-label="Close"></button></header>
+      <p id="screenNote">Sit facing the centre of the view. Measure the visible width of the campus window and the distance from your eyes to the screen.</p>
+      <div class="measure">
+        <label>View width (cm)<input id="screenWidth" type="number" min="5" max="500" step="any" placeholder="cm" required></label>
+        <label>Eye distance (cm)<input id="screenDistance" type="number" min="10" max="1000" step="any" placeholder="cm" required></label>
+      </div>
+      <output id="screenReadout" for="screenWidth screenDistance"></output>
+      <p>Applies to walks indoors and outdoors until you reload this tab. The walk stays paused while you adjust the view.</p>
+      <footer><button id="resetScreen" type="button">Use default view</button><button type="submit">Match view</button></footer>
+    </form>
+  </dialog>
+  <dialog id="sheet" aria-labelledby="sheetTitle"><header><h2 id="sheetTitle"></h2><button data-icon="x" title="Close" aria-label="Close" id="dismiss"></button></header><div id="sheetContent"></div></dialog>
+  <dialog id="preview" aria-labelledby="previewTitle" aria-describedby="previewNote">
+    <div id="previewLook" aria-label="Drag to look around or use the arrow keys" tabindex="0"></div>
+    <div id="previewHead" class="panel">
+      <h2 id="previewTitle"></h2>
+      <p id="previewNote"></p>
+      <button id="showFacts" aria-expanded="false" aria-controls="previewFacts" aria-label="Room details" title="Room details" data-icon="info"></button>
+      <button id="previewFrontage" hidden>View entrance</button>
+      <div id="previewFacts" hidden></div>
+    </div>
+    <button id="closePreview" class="panel round" data-icon="x" title="Close preview" aria-label="Close preview"></button>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <div id="walkStatus" class="sr-only" role="status" aria-atomic="true"></div>
+  <div id="splash">
+    <div id="openingFrame" aria-hidden="true">
+      <picture>
+        <source media="(max-aspect-ratio: 17/20)" srcset="data:image/webp;base64,OPENING_PORTRAIT">
+        <img alt="" fetchpriority="high" src="data:image/webp;base64,OPENING_WIDE">
+      </picture>
+      <video muted playsinline preload="none" disablepictureinpicture tabindex="-1"
+        data-portrait="scenes/opening-portrait.mp4?v=PORTRAIT_MOTION_HASH"
+        data-wide="scenes/opening-wide.mp4?v=WIDE_MOTION_HASH"></video>
+    </div>
+    <div id="openingStatus" role="status" aria-atomic="true">
+      <div class="signature">WhereIn<span>HKU</span></div>
+      <div class="loadCaption">
+        <strong>Opening Main Campus</strong>
+        <small></small>
+        <span class="loadPercent" aria-hidden="true">1%</span>
+      </div>
+      <div class="loadTrack" style="--loaded:1%">
+        <progress value=".01" max="1" aria-label="Opening the campus"></progress>
+        <i aria-hidden="true"></i>
+      </div>
+    </div>
+  </div>
+  <div id="directoryNotice" class="panel" hidden><span>3D needs WebGL 2. Search and directions are available.</span><button id="retry3d">Try again</button></div>
+</main>
+<script type="application/json" id="roadsideLinks">/* ROADSIDE_LINKS */</script>
+<script type="application/octet-stream" id="bedWorker">/* BED_WORKER */</script>
+<script type="application/json" id="rayWorker">/* RAY_WORKER */</script>
+<script>/* SCRIPT */</script>
+</body></html>
